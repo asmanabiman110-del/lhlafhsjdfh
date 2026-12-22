@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تقارن مرکزی و تقارن حول یک نقطه — اتاق دنج من</title>
+    <!-- فونت فارسی Vazirmatn -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: linear-gradient(135deg, #3b2d23 0%, #2c2119 50%, #1f1712 100%);
+            color: #4a3525;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        input[type="range"].cozy-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #e5d5c5;
+            height: 10px;
+            border-radius: 9999px;
+            outline: none;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+        }
+        input[type="range"].cozy-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #e07a5f;
+            border: 3px solid #fffaf0;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].cozy-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .canvas-shadow {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 248, 235, 0.18);
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.85); }
+        }
+        .rec-dot {
+            animation: pulse-dot 1.1s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-2 sm:p-4">
+
+    <!-- نوار ابزار بالا: عنوان و دکمه ضبط ویدئو -->
+    <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 bg-[#fffaf0]/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg border border-[#e6d5c3] mb-3">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#e07a5f] to-[#f2cc8f] flex items-center justify-center text-white shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-lg font-extrabold text-[#4a3525] leading-tight">تقارن مرکزی و تقارن حول یک نقطه — اتاق دنج من</h1>
+                <p class="text-xs text-[#8b6f5c]">آموزش ریاضی پایه پنجم با طلق، ماژیک و فلش ۱۸۰° | آموزگار: خانم جعفرپور</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- نشانگر وضعیت ضبط -->
+            <div id="recIndicator" class="hidden items-center gap-2 bg-red-50 text-red-700 px-3 py-1.5 rounded-full border border-red-200 text-xs font-bold">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-600 rec-dot"></span>
+                <span>در حال ضبط...</span>
+                <span id="recTimer" class="font-mono" dir="ltr">00:00</span>
+            </div>
+
+            <!-- دکمه ضبط ویدئو -->
+            <button id="recordBtn" type="button" class="flex items-center gap-2 bg-gradient-to-l from-[#d9534f] to-[#c9302c] hover:from-[#c9302c] hover:to-[#ac2925] text-white px-4 py-2 rounded-xl font-bold text-sm shadow-md transition active:scale-95 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span id="recordBtnText">ضبط ویدئو</span>
+            </button>
+
+            <!-- دکمه صدا -->
+            <button id="soundBtn" type="button" title="قطع/وصل صدا" class="p-2 rounded-xl bg-[#f3e9dc] hover:bg-[#e8d9c5] text-[#5c4332] border border-[#dccab5] transition cursor-pointer">
+                <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- بوم اصلی 16:9 -->
+    <main class="w-full max-w-5xl flex-1 flex items-center justify-center">
+        <div class="relative w-full aspect-video rounded-2xl overflow-hidden canvas-shadow bg-[#c89f7c]">
+            <canvas id="sceneCanvas" width="1280" height="720" class="w-full h-full block"></canvas>
+        </div>
+    </main>
+
+    <!-- پنل کنترل‌های آموزشی -->
+    <footer class="w-full max-w-5xl mt-3 bg-[#fffaf0]/95 backdrop-blur-md p-3 sm:p-4 rounded-2xl shadow-lg border border-[#e6d5c3] flex flex-col gap-3">
+        <!-- انتخاب حالت و محل نقطه -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#ebd9c8]">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs sm:text-sm font-bold text-[#6e523e]">حالت آموزش:</span>
+                <button id="modeCentralBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#457b9d] text-white shadow-sm">تقارن مرکزی</button>
+                <button id="modePointBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">تقارن حول یک نقطه</button>
+            </div>
+            <div id="pivotLocationWrap" class="hidden flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-[#6e523e]">محل نقطه «م»:</span>
+                <button type="button" data-pivot="inside" class="pivot-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-[#e07a5f] text-white shadow-sm">داخل شکل</button>
+                <button type="button" data-pivot="edge" class="pivot-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">روی ضلع</button>
+                <button type="button" data-pivot="outside" class="pivot-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">بیرون شکل</button>
+            </div>
+        </div>
+
+        <!-- انتخاب ۱۰ شکل هندسی -->
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs sm:text-sm font-bold text-[#6e523e] ml-1">انتخاب شکل:</span>
+            <div class="flex flex-wrap gap-1.5 flex-1" id="shapeButtons">
+                <button type="button" data-shape="square" class="shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#81b29a] text-white shadow-sm">مربع</button>
+                <button type="button" data-shape="rectangle" class="shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">مستطیل</button>
+                <button type="button" data-shape="parallelogram" class="shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">متوازی‌الاضلاع</button>
+                <button type="button" data-shape="rhombus" class="shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">لوزی</button>
+                <button type="button" data-shape="trapezoid" class="shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">ذوزنقه متساوی‌الساقین</button>
+                <button type="button" data-shape="triangle" class="shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">مثلث متساوی‌الاضلاع</button>
+                <button type="button" data-shape="rightTriangle" class="shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">مثلث قائم‌الزاویه</button>
+                <button type="button" data-shape="pentagon" class="shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">پنج‌ضلعی منتظم</button>
+                <button type="button" data-shape="hexagon" class="shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">شش‌ضلعی منتظم</button>
+                <button type="button" data-shape="lshape" class="shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">شکل L</button>
+            </div>
+        </div>
+
+        <!-- کنترل مراحل، پخش خودکار و اسلایدر دستی -->
+        <div class="flex flex-col md:flex-row items-center justify-between gap-3 pt-2 border-t border-[#ebd9c8]">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="playPauseBtn" type="button" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-l from-[#e07a5f] to-[#d46245] hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-md transition active:scale-95 cursor-pointer">
+                    <span id="playPauseIcon">⏸</span>
+                    <span id="playPauseText">توقف</span>
+                </button>
+                <button id="restartBtn" type="button" class="px-3 py-2 rounded-xl bg-[#f3e9dc] hover:bg-[#e8d9c5] text-[#5c4332] font-bold text-xs sm:text-sm transition cursor-pointer">شروع مجدد</button>
+
+                <div class="flex items-center gap-1 bg-[#f8efe4] px-2 py-1 rounded-xl border border-[#e5d4c0]">
+                    <span class="text-xs font-bold text-[#6e523e] ml-1">مرحله:</span>
+                    <button type="button" data-step="0" class="step-btn w-7 h-7 rounded-lg text-xs font-bold transition cursor-pointer bg-[#e07a5f] text-white">۱</button>
+                    <button type="button" data-step="1" class="step-btn w-7 h-7 rounded-lg text-xs font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">۲</button>
+                    <button type="button" data-step="2" class="step-btn w-7 h-7 rounded-lg text-xs font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">۳</button>
+                    <button type="button" data-step="3" class="step-btn w-7 h-7 rounded-lg text-xs font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]">۴</button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 w-full md:w-72 bg-[#f8efe4] px-3 py-1.5 rounded-xl border border-[#e5d4c0]">
+                <label for="angleSlider" class="text-xs font-bold text-[#6e523e] whitespace-nowrap">چرخش طلق:</label>
+                <input id="angleSlider" type="range" min="0" max="180" value="0" class="cozy-slider flex-1">
+                <span id="angleLabel" class="text-xs font-extrabold text-[#e07a5f] w-10 text-left font-mono">۰°</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- پیام Toast -->
+    <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#4a3525] text-[#fffaf0] px-5 py-2.5 rounded-full shadow-2xl text-sm font-bold opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // تنظیمات بوم و توابع کمکی
+            // =========================================================================
+            const canvas = document.getElementById('sceneCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = 1280;
+            const H = 720;
+            const CENTER_X = W / 2;
+            const CENTER_Y = H / 2 + 12;
+
+            function toPersianDigits(num) {
+                const persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+                return String(Math.round(num)).replace(/\d/g, d => persian[d]);
+            }
+
+            function roundRect(context, x, y, width, height, radius) {
+                const r = Math.min(radius, width / 2, height / 2);
+                context.beginPath();
+                context.moveTo(x + r, y);
+                context.lineTo(x + width - r, y);
+                context.quadraticCurveTo(x + width, y, x + width, y + r);
+                context.lineTo(x + width, y + height - r);
+                context.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+                context.lineTo(x + r, y + height);
+                context.quadraticCurveTo(x, y + height, x, y + height - r);
+                context.lineTo(x, y + r);
+                context.quadraticCurveTo(x, y, x + r, y);
+                context.closePath();
+            }
+
+            // صدای ملایم با Web Audio API
+            let soundEnabled = true;
+            let audioCtx = null;
+
+            function playTone(freq, duration, type, volume) {
+                if (!soundEnabled) return;
+                try {
+                    if (!audioCtx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (AC) audioCtx = new AC();
+                    }
+                    if (!audioCtx) return;
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type || 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(volume || 0.06, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.14));
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + (duration || 0.14));
+                } catch (e) {
+                    // نادیده گرفتن محدودیت صوتی مرورگر
+                }
+            }
+
+            function playSuccessSound() {
+                playTone(523.25, 0.14, 'sine', 0.07);
+                setTimeout(() => playTone(659.25, 0.14, 'sine', 0.07), 110);
+                setTimeout(() => playTone(783.99, 0.25, 'sine', 0.08), 220);
+            }
+
+            function playFailSound() {
+                playTone(330, 0.16, 'triangle', 0.06);
+                setTimeout(() => playTone(261.63, 0.24, 'triangle', 0.06), 140);
+            }
+
+            // =========================================================================
+            // ۱۰ شکل هندسی
+            // =========================================================================
+            function createRegularPolygon(sides, radius, startAngle) {
+                const pts = [];
+                for (let i = 0; i < sides; i++) {
+                    const a = startAngle + (i * 2 * Math.PI) / sides;
+                    pts.push({ x: Math.cos(a) * radius, y: Math.sin(a) * radius });
+                }
+                return pts;
+            }
+
+            const SHAPES = {
+                square: {
+                    name: 'مربع',
+                    hasSymmetry: true,
+                    color: '#3d5a80',
+                    fill: 'rgba(129, 178, 154, 0.28)',
+                    markerColor: '#e07a5f',
+                    points: [{ x: -95, y: -95 }, { x: 95, y: -95 }, { x: 95, y: 95 }, { x: -95, y: 95 }]
+                },
+                rectangle: {
+                    name: 'مستطیل',
+                    hasSymmetry: true,
+                    color: '#457b9d',
+                    fill: 'rgba(168, 218, 220, 0.35)',
+                    markerColor: '#e07a5f',
+                    points: [{ x: -135, y: -72 }, { x: 135, y: -72 }, { x: 135, y: 72 }, { x: -135, y: 72 }]
+                },
+                parallelogram: {
+                    name: 'متوازی‌الاضلاع',
+                    hasSymmetry: true,
+                    color: '#6d597a',
+                    fill: 'rgba(229, 152, 155, 0.28)',
+                    markerColor: '#e07a5f',
+                    points: [{ x: -95, y: -72 }, { x: 145, y: -72 }, { x: 95, y: 72 }, { x: -145, y: 72 }]
+                },
+                rhombus: {
+                    name: 'لوزی',
+                    hasSymmetry: true,
+                    color: '#2a9d8f',
+                    fill: 'rgba(129, 178, 154, 0.25)',
+                    markerColor: '#e07a5f',
+                    points: [{ x: 0, y: -105 }, { x: 130, y: 0 }, { x: 0, y: 105 }, { x: -130, y: 0 }]
+                },
+                trapezoid: {
+                    name: 'ذوزنقه متساوی‌الساقین',
+                    hasSymmetry: false,
+                    color: '#bc6c25',
+                    fill: 'rgba(221, 161, 94, 0.30)',
+                    markerColor: '#d9534f',
+                    points: [{ x: -68, y: -76 }, { x: 68, y: -76 }, { x: 130, y: 76 }, { x: -130, y: 76 }]
+                },
+                triangle: {
+                    name: 'مثلث متساوی‌الاضلاع',
+                    hasSymmetry: false,
+                    color: '#2a9d8f',
+                    fill: 'rgba(233, 196, 106, 0.32)',
+                    markerColor: '#d9534f',
+                    points: createRegularPolygon(3, 112, -Math.PI / 2)
+                },
+                rightTriangle: {
+                    name: 'مثلث قائم‌الزاویه',
+                    hasSymmetry: false,
+                    color: '#3a86ff',
+                    fill: 'rgba(131, 197, 190, 0.30)',
+                    markerColor: '#d9534f',
+                    points: [{ x: -95, y: -85 }, { x: -95, y: 85 }, { x: 112, y: 85 }]
+                },
+                pentagon: {
+                    name: 'پنج‌ضلعی منتظم',
+                    hasSymmetry: false,
+                    color: '#9b5de5',
+                    fill: 'rgba(205, 180, 219, 0.34)',
+                    markerColor: '#d9534f',
+                    points: createRegularPolygon(5, 108, -Math.PI / 2)
+                },
+                hexagon: {
+                    name: 'شش‌ضلعی منتظم',
+                    hasSymmetry: true,
+                    color: '#0077b6',
+                    fill: 'rgba(144, 224, 239, 0.34)',
+                    markerColor: '#e07a5f',
+                    points: createRegularPolygon(6, 106, 0)
+                },
+                lshape: {
+                    name: 'شکل L',
+                    hasSymmetry: false,
+                    color: '#8d5b4c',
+                    fill: 'rgba(244, 162, 97, 0.32)',
+                    markerColor: '#d9534f',
+                    points: [
+                        { x: -82, y: -102 }, { x: -16, y: -102 }, { x: -16, y: 30 },
+                        { x: 96, y: 30 }, { x: 96, y: 94 }, { x: -82, y: 94 }
+                    ]
+                }
+            };
+
+            // =========================================================================
+            // وضعیت انیمیشن (۴ مرحله: 0، 1، 2، 3)
+            // =========================================================================
+            let currentShapeKey = 'square';
+            let currentMode = 'central'; // 'central' | 'point'
+            let pivotLocation = 'inside'; // 'inside' | 'edge' | 'outside'
+            let currentStep = 0; // 0: معرفی و نقطه م | 1: طلق و ماژیک و فلش بالا | 2: چرخش ۱۸۰ | 3: نتیجه
+            let isPlaying = true;
+            let manualMode = false;
+            let stepTimer = 0;
+            let time = 0;
+
+            let pinScale = 0;
+            let sheetOpacity = 0;
+            let sheetOffsetY = -60;
+            let drawProgress = 0;
+            let arrowProgress = 0;
+            let rotationDeg = 0;
+            let sparkles = [];
+
+            const STEP_DURATIONS = [3.0, 4.8, 4.2, 5.2];
+
+            function spawnSparkles(x, y) {
+                sparkles = [];
+                for (let i = 0; i < 34; i++) {
+                    const angle = (Math.PI * 2 * i) / 34 + Math.random() * 0.2;
+                    const speed = 1.6 + Math.random() * 3.4;
+                    sparkles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: 4 + Math.random() * 5,
+                        alpha: 1,
+                        color: i % 2 === 0 ? '#ffd166' : '#f4a261'
+                    });
+                }
+            }
+
+            function getPivotOffset(shape) {
+                if (currentMode === 'central') return { x: 0, y: 0 };
+                if (pivotLocation === 'inside') return { x: 34, y: 20 };
+                if (pivotLocation === 'edge') {
+                    const p1 = shape.points[0];
+                    const p2 = shape.points[1];
+                    return { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+                }
+                return { x: 132, y: 0 };
+            }
+
+            function getShapeCenter() {
+                if (currentMode === 'point' && pivotLocation === 'outside') {
+                    return { x: CENTER_X - 72, y: CENTER_Y };
+                }
+                return { x: CENTER_X, y: CENTER_Y };
+            }
+
+            // عناصر DOM
+            const angleSlider = document.getElementById('angleSlider');
+            const angleLabel = document.getElementById('angleLabel');
+            const playPauseIcon = document.getElementById('playPauseIcon');
+            const playPauseText = document.getElementById('playPauseText');
+
+            function updateUIButtons() {
+                // دکمه پخش
+                playPauseIcon.textContent = isPlaying ? '⏸' : '▶';
+                playPauseText.textContent = isPlaying ? 'توقف' : 'پخش';
+
+                // حالت
+                const centralBtn = document.getElementById('modeCentralBtn');
+                const pointBtn = document.getElementById('modePointBtn');
+                const pivotWrap = document.getElementById('pivotLocationWrap');
+                if (currentMode === 'central') {
+                    centralBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#457b9d] text-white shadow-sm';
+                    pointBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]';
+                    pivotWrap.classList.add('hidden');
+                    pivotWrap.classList.remove('flex');
+                } else {
+                    pointBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#457b9d] text-white shadow-sm';
+                    centralBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]';
+                    pivotWrap.classList.remove('hidden');
+                    pivotWrap.classList.add('flex');
+                }
+
+                // محل نقطه
+                document.querySelectorAll('.pivot-btn').forEach(btn => {
+                    btn.className = btn.dataset.pivot === pivotLocation
+                        ? 'pivot-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-[#e07a5f] text-white shadow-sm'
+                        : 'pivot-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]';
+                });
+
+                // شکل‌ها
+                document.querySelectorAll('.shape-btn').forEach(btn => {
+                    btn.className = btn.dataset.shape === currentShapeKey
+                        ? 'shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#81b29a] text-white shadow-sm'
+                        : 'shape-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]';
+                });
+
+                // دکمه‌های مرحله
+                document.querySelectorAll('.step-btn').forEach(btn => {
+                    const st = Number(btn.dataset.step);
+                    btn.className = st === currentStep
+                        ? 'step-btn w-7 h-7 rounded-lg text-xs font-bold transition cursor-pointer bg-[#e07a5f] text-white shadow-sm'
+                        : 'step-btn w-7 h-7 rounded-lg text-xs font-bold transition cursor-pointer bg-[#f3e9dc] text-[#5c4332] hover:bg-[#e8d9c5]';
+                });
+            }
+
+            function goToStep(step) {
+                manualMode = false;
+                currentStep = Math.max(0, Math.min(3, step));
+                stepTimer = 0;
+                const shape = SHAPES[currentShapeKey];
+                const sc = getShapeCenter();
+                const pv = getPivotOffset(shape);
+
+                if (currentStep === 0) {
+                    pinScale = 0;
+                    sheetOpacity = 0;
+                    sheetOffsetY = -60;
+                    drawProgress = 0;
+                    arrowProgress = 0;
+                    rotationDeg = 0;
+                    sparkles = [];
+                } else if (currentStep === 1) {
+                    pinScale = 1;
+                    sheetOpacity = 0;
+                    sheetOffsetY = -50;
+                    drawProgress = 0;
+                    arrowProgress = 0;
+                    rotationDeg = 0;
+                    sparkles = [];
+                } else if (currentStep === 2) {
+                    pinScale = 1;
+                    sheetOpacity = 1;
+                    sheetOffsetY = 0;
+                    drawProgress = 1;
+                    arrowProgress = 1;
+                    rotationDeg = 0;
+                    sparkles = [];
+                } else if (currentStep === 3) {
+                    pinScale = 1;
+                    sheetOpacity = 1;
+                    sheetOffsetY = 0;
+                    drawProgress = 1;
+                    arrowProgress = 1;
+                    rotationDeg = 180;
+                    if (currentMode === 'point' || shape.hasSymmetry) {
+                        spawnSparkles(sc.x + pv.x, sc.y + pv.y);
+                        playSuccessSound();
+                    } else {
+                        playFailSound();
+                    }
+                }
+                angleSlider.value = Math.round(rotationDeg);
+                angleLabel.textContent = toPersianDigits(rotationDeg) + '°';
+                updateUIButtons();
+            }
+
+            // =========================================================================
+            // رسم صحنه «اتاق دنج من»
+            // =========================================================================
+            function drawCozyBackground() {
+                // دیوار کرم گرم در بالای میز
+                const wallGrad = ctx.createLinearGradient(0, 0, 0, 110);
+                wallGrad.addColorStop(0, '#f4e8d6');
+                wallGrad.addColorStop(1, '#e6d3ba');
+                ctx.fillStyle = wallGrad;
+                ctx.fillRect(0, 0, W, 110);
+
+                // سطح میز چوبی گرم
+                const woodGrad = ctx.createLinearGradient(0, 110, W, H);
+                woodGrad.addColorStop(0, '#c89f7c');
+                woodGrad.addColorStop(0.5, '#b88b65');
+                woodGrad.addColorStop(1, '#9c704c');
+                ctx.fillStyle = woodGrad;
+                ctx.fillRect(0, 110, W, H - 110);
+
+                // بافت تخته‌های چوب
+                ctx.save();
+                for (let y = 110; y < H; y += 88) {
+                    ctx.fillStyle = ((y - 110) / 88) % 2 === 0 ? 'rgba(255,240,220,0.06)' : 'rgba(60,35,15,0.06)';
+                    ctx.fillRect(0, y, W, 88);
+                    ctx.strokeStyle = 'rgba(70, 42, 20, 0.22)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(W, y);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = 'rgba(85, 50, 25, 0.09)';
+                    ctx.lineWidth = 1.2;
+                    for (let k = 0; k < 3; k++) {
+                        const gy = y + 20 + k * 24;
+                        ctx.beginPath();
+                        ctx.moveTo(0, gy);
+                        ctx.bezierCurveTo(W * 0.35, gy + Math.sin(y + k) * 7, W * 0.7, gy - Math.cos(y + k) * 7, W, gy);
+                        ctx.stroke();
+                    }
+                }
+                ctx.restore();
+            }
+
+            function drawFairyLights() {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(74, 53, 37, 0.45)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(0, 24);
+                ctx.quadraticCurveTo(W * 0.25, 72, W * 0.5, 30);
+                ctx.quadraticCurveTo(W * 0.75, 72, W, 24);
+                ctx.stroke();
+
+                const bulbs = [
+                    { x: 75, y: 40 }, { x: 185, y: 52 }, { x: 295, y: 52 },
+                    { x: 985, y: 52 }, { x: 1095, y: 52 }, { x: 1205, y: 40 }
+                ];
+                bulbs.forEach((b, i) => {
+                    const tw = 0.75 + Math.sin(time * 2.4 + i * 1.2) * 0.25;
+                    const g = ctx.createRadialGradient(b.x, b.y, 2, b.x, b.y, 26);
+                    g.addColorStop(0, `rgba(255, 224, 130, ${0.72 * tw})`);
+                    g.addColorStop(1, 'rgba(255, 224, 130, 0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, 26, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = `rgba(255, 248, 220, ${tw})`;
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.restore();
+            }
+
+            function drawPlant() {
+                const px = 128;
+                const py = 185;
+                ctx.save();
+                ctx.fillStyle = 'rgba(40, 20, 5, 0.26)';
+                ctx.beginPath();
+                ctx.arc(px + 7, py + 9, 60, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#c97a5b';
+                ctx.beginPath();
+                ctx.arc(px, py, 56, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#4a3525';
+                ctx.beginPath();
+                ctx.arc(px, py, 46, 0, Math.PI * 2);
+                ctx.fill();
+
+                const leaves = [
+                    { a: -0.4, l: 68, w: 28, c: '#52796f' },
+                    { a: 0.65, l: 74, w: 30, c: '#6b9080' },
+                    { a: 1.55, l: 64, w: 26, c: '#84a98c' },
+                    { a: 2.55, l: 72, w: 29, c: '#52796f' },
+                    { a: 3.45, l: 62, w: 26, c: '#6b9080' },
+                    { a: 4.5, l: 70, w: 28, c: '#84a98c' }
+                ];
+                leaves.forEach((lf, i) => {
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(lf.a + Math.sin(time * 1.1 + i) * 0.03);
+                    ctx.fillStyle = lf.c;
+                    ctx.beginPath();
+                    ctx.ellipse(lf.l * 0.55, 0, lf.l * 0.5, lf.w * 0.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(8, 0);
+                    ctx.lineTo(lf.l * 0.82, 0);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+                ctx.restore();
+            }
+
+            function drawTeaMug() {
+                const mx = 1142;
+                const my = 200;
+                ctx.save();
+                ctx.fillStyle = 'rgba(40, 20, 5, 0.26)';
+                ctx.beginPath();
+                ctx.arc(mx + 6, my + 8, 66, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#e6ccb2';
+                ctx.strokeStyle = '#b08968';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(mx, my, 64, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // دسته ماگ
+                ctx.strokeStyle = '#fff5e4';
+                ctx.lineWidth = 12;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(mx - 44, my + 4, 20, Math.PI * 0.5, Math.PI * 1.5);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fff5e4';
+                ctx.beginPath();
+                ctx.arc(mx, my, 44, 0, Math.PI * 2);
+                ctx.fill();
+
+                const teaGrad = ctx.createRadialGradient(mx - 6, my - 6, 4, mx, my, 36);
+                teaGrad.addColorStop(0, '#c26d38');
+                teaGrad.addColorStop(1, '#7a3412');
+                ctx.fillStyle = teaGrad;
+                ctx.beginPath();
+                ctx.arc(mx, my, 36, 0, Math.PI * 2);
+                ctx.fill();
+
+                // بخار چای
+                for (let i = 0; i < 3; i++) {
+                    const offset = (time * 0.8 + i * 0.7) % 2.1;
+                    const alpha = Math.sin((offset / 2.1) * Math.PI) * 0.45;
+                    ctx.strokeStyle = `rgba(255, 250, 240, ${alpha})`;
+                    ctx.lineWidth = 3.5;
+                    ctx.lineCap = 'round';
+                    const sx = mx - 14 + i * 14;
+                    const sy = my - 8 - offset * 24;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.quadraticCurveTo(sx + Math.sin(time * 2 + i) * 9, sy - 14, sx, sy - 28);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function drawMarkerHolder() {
+                const x = 120;
+                const y = 470;
+                ctx.save();
+                ctx.fillStyle = 'rgba(40, 20, 5, 0.24)';
+                roundRect(ctx, x - 62, y - 42, 130, 96, 16);
+                ctx.fill();
+
+                ctx.fillStyle = '#e6ccb2';
+                ctx.strokeStyle = '#b08968';
+                ctx.lineWidth = 3;
+                roundRect(ctx, x - 68, y - 48, 130, 96, 16);
+                ctx.fill();
+                ctx.stroke();
+
+                const markers = [
+                    { dy: -26, color: '#e07a5f', cap: '#c25b42' },
+                    { dy: -4, color: '#81b29a', cap: '#5b8a72' },
+                    { dy: 18, color: '#f2cc8f', cap: '#d4a65e' }
+                ];
+                markers.forEach(m => {
+                    ctx.fillStyle = '#fdf8f0';
+                    roundRect(ctx, x - 52, y + m.dy, 72, 16, 6);
+                    ctx.fill();
+                    ctx.fillStyle = m.cap;
+                    roundRect(ctx, x + 15, y + m.dy - 1, 32, 18, 6);
+                    ctx.fill();
+                    ctx.fillStyle = m.color;
+                    ctx.fillRect(x - 36, y + m.dy, 12, 16);
+                });
+                ctx.restore();
+            }
+
+            function drawStickyNote() {
+                const nx = 1046;
+                const ny = 372;
+                ctx.save();
+                ctx.translate(nx, ny);
+                ctx.rotate(0.05);
+
+                ctx.fillStyle = 'rgba(40, 20, 5, 0.2)';
+                roundRect(ctx, 5, 7, 182, 155, 10);
+                ctx.fill();
+
+                ctx.fillStyle = '#fff3b0';
+                ctx.strokeStyle = '#e6d37c';
+                ctx.lineWidth = 2;
+                roundRect(ctx, 0, 0, 182, 155, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.fillRect(60, -10, 62, 20);
+
+                ctx.fillStyle = '#5c4332';
+                ctx.font = '800 15px Vazirmatn, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('نکته طلایی:', 91, 28);
+
+                ctx.font = 'bold 13px Vazirmatn, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('۱. طلق را روی شکل بگذار', 160, 58);
+            ctx.fillText('۲. بالای طلق فلش ↑ بکش', 160, 82);
+            ctx.fillText('۳. دور شکل را پررنگ کن', 160, 106);
+            ctx.fillText('۴. مداد را روی «م» نگه دار', 160, 130);
+            ctx.fillText('۵. بچرخان تا فلش ↓ شود', 160, 152);
+            ctx.restore();
+        }
+
+        function drawPaper() {
+            const px = CENTER_X - 240;
+            const py = CENTER_Y - 190;
+            const pw = 480;
+            const ph = 380;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(40, 20, 5, 0.24)';
+            roundRect(ctx, px + 6, py + 9, pw, ph, 14);
+            ctx.fill();
+
+            ctx.fillStyle = '#fdf8ee';
+            ctx.strokeStyle = '#e5d5c1';
+            ctx.lineWidth = 2.5;
+            roundRect(ctx, px, py, pw, ph, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            // خطوط شبکه‌ای ملایم دفترچه
+            ctx.save();
+            roundRect(ctx, px, py, pw, ph, 14);
+            ctx.clip();
+            ctx.strokeStyle = 'rgba(130, 165, 195, 0.16)';
+            ctx.lineWidth = 1;
+            for (let gx = px + 32; gx < px + pw; gx += 32) {
+                ctx.beginPath();
+                ctx.moveTo(gx, py);
+                ctx.lineTo(gx, py + ph);
+                ctx.stroke();
+            }
+            for (let gy = py + 32; gy < py + ph; gy += 32) {
+                ctx.beginPath();
+                ctx.moveTo(px, gy);
+                ctx.lineTo(px + pw, gy);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // چسب واشی دنج بالای کاغذ
+            ctx.fillStyle = 'rgba(224, 122, 95, 0.38)';
+            ctx.fillRect(CENTER_X - 65, py - 12, 130, 24);
+            ctx.restore();
+        }
+
+        // رسم مداد چوبی ثابت روی نقطه چرخش (م) هنگام چرخاندن طلق
+        function drawHoldingPencil(shape) {
+            const isRotatingStep = currentStep === 3 || (manualMode && rotationDeg > 0 && rotationDeg < 180);
+            if (!isRotatingStep) return;
+
+            const sc = getShapeCenter();
+            const pivot = getPivotOffset(shape);
+            const px = sc.x + pivot.x;
+            const py = sc.y + pivot.y;
+
+            ctx.save();
+            ctx.translate(px, py);
+
+            // هاله تأکید ملایم روی نقطه «م»
+            ctx.fillStyle = 'rgba(244, 162, 97, 0.25)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 22 + Math.sin(time * 5) * 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // زاویه ثابت مداد در دست دانش‌آموز
+            ctx.rotate(-0.95);
+
+            // سایه نرم مداد
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            roundRect(ctx, 10, -4, 132, 16, 6);
+            ctx.fill();
+
+            // نوک گرافیتی مداد (ثابت روی نقطه م)
+            ctx.fillStyle = '#2f2f2f';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(10, -4);
+            ctx.lineTo(10, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // مخروط چوبی تراشیده شده
+            ctx.fillStyle = '#f3d5b5';
+            ctx.beginPath();
+            ctx.moveTo(10, -4);
+            ctx.lineTo(28, -9);
+            ctx.lineTo(28, 9);
+            ctx.lineTo(10, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // بدنه زرد گرم مداد چوبی
+            ctx.fillStyle = '#f4b942';
+            ctx.strokeStyle = '#c88d1e';
+            ctx.lineWidth = 1.5;
+            roundRect(ctx, 28, -9, 98, 18, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // خطوط برجسته روی بدنه مداد
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(30, -3);
+            ctx.lineTo(124, -3);
+            ctx.stroke();
+
+            // حلقه فلزی پاک‌کن
+            ctx.fillStyle = '#d1d5db';
+            ctx.fillRect(126, -9, 12, 18);
+
+            // پاک‌کن صورتی
+            ctx.fillStyle = '#f28482';
+            roundRect(ctx, 138, -9, 12, 18, 5);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawBaseShape(shape) {
+                const sc = getShapeCenter();
+                ctx.save();
+                ctx.translate(sc.x, sc.y);
+                ctx.beginPath();
+                shape.points.forEach((p, idx) => {
+                    if (idx === 0) ctx.moveTo(p.x, p.y);
+                    else ctx.lineTo(p.x, p.y);
+                });
+                ctx.closePath();
+                ctx.fillStyle = shape.fill;
+                ctx.fill();
+                ctx.strokeStyle = shape.color;
+                ctx.lineWidth = 4.5;
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawTransparencySheet(shape) {
+                if (sheetOpacity <= 0.01) return;
+
+                const sc = getShapeCenter();
+                const pv = getPivotOffset(shape);
+                const sw = 420;
+                const sh = 336;
+
+                ctx.save();
+                ctx.globalAlpha = sheetOpacity;
+                ctx.translate(sc.x + pv.x, sc.y + pv.y + sheetOffsetY);
+                ctx.rotate((rotationDeg * Math.PI) / 180);
+                ctx.translate(-pv.x, -pv.y);
+
+                // بدنه شیشه‌ای طلق
+                const glassGrad = ctx.createLinearGradient(-sw / 2, -sh / 2, sw / 2, sh / 2);
+                glassGrad.addColorStop(0, 'rgba(215, 240, 255, 0.28)');
+                glassGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.14)');
+                glassGrad.addColorStop(1, 'rgba(200, 232, 250, 0.26)');
+                ctx.fillStyle = glassGrad;
+                roundRect(ctx, -sw / 2, -sh / 2, sw, sh, 14);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(110, 165, 200, 0.78)';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                // برق مورب روی طلق
+                ctx.save();
+                roundRect(ctx, -sw / 2, -sh / 2, sw, sh, 14);
+                ctx.clip();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+                ctx.beginPath();
+                ctx.moveTo(-sw * 0.4, -sh / 2);
+                ctx.lineTo(-sw * 0.16, -sh / 2);
+                ctx.lineTo(-sw * 0.56, sh / 2);
+                ctx.lineTo(-sw * 0.8, sh / 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                // فلش بالای طلق (شروع ↑ -> در ۱۸۰° پایین ↓)
+                if (arrowProgress > 0) {
+                    const is180 = rotationDeg >= 179;
+                    const aColor = is180 ? '#2a9d8f' : '#e07a5f';
+                    const ayStart = -sh / 2 + 46;
+                    const ayEnd = -sh / 2 + 12;
+
+                    ctx.save();
+                    if (is180) {
+                        ctx.fillStyle = 'rgba(42, 157, 143, 0.22)';
+                        ctx.beginPath();
+                        ctx.arc(0, (ayStart + ayEnd) / 2, 26 + Math.sin(time * 6) * 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    const curY = ayStart + (ayEnd - ayStart) * Math.min(1, arrowProgress * 1.4);
+                    ctx.strokeStyle = aColor;
+                    ctx.lineWidth = 5;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(0, ayStart);
+                    ctx.lineTo(0, curY);
+                    ctx.stroke();
+
+                    if (arrowProgress > 0.5) {
+                        const ht = Math.min(1, (arrowProgress - 0.5) * 2);
+                        ctx.beginPath();
+                        ctx.moveTo(-11 * ht, ayEnd + 11 * ht);
+                        ctx.lineTo(0, ayEnd);
+                        ctx.lineTo(11 * ht, ayEnd + 11 * ht);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = aColor;
+                    ctx.font = 'bold 14px Vazirmatn, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    if (is180) {
+                        ctx.save();
+                        ctx.translate(0, ayStart + 18);
+                        ctx.rotate(Math.PI);
+                        ctx.fillText('۱۸۰° — فلش پایین ↓ ✓', 0, 0);
+                        ctx.restore();
+                    } else {
+                        ctx.fillText('شروع ↑', 0, ayStart + 15);
+                    }
+                    ctx.restore();
+                }
+
+                // کشیدن شکل با ماژیک روی طلق
+                if (drawProgress > 0) {
+                    const pts = shape.points;
+                    const count = pts.length;
+                    const scaled = drawProgress * count;
+                    const fullSegs = Math.floor(scaled);
+                    const partialT = scaled - fullSegs;
+
+                    ctx.beginPath();
+                    ctx.moveTo(pts[0].x, pts[0].y);
+                    for (let i = 0; i < Math.min(fullSegs, count); i++) {
+                        const next = pts[(i + 1) % count];
+                        ctx.lineTo(next.x, next.y);
+                    }
+                    if (fullSegs < count) {
+                        const p1 = pts[fullSegs];
+                        const p2 = pts[(fullSegs + 1) % count];
+                        ctx.lineTo(p1.x + (p2.x - p1.x) * partialT, p1.y + (p2.y - p1.y) * partialT);
+                    } else {
+                        ctx.closePath();
+                    }
+
+                    ctx.strokeStyle = shape.markerColor;
+                    ctx.lineWidth = 5;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function drawAnimatedMarker(shape) {
+                if (currentStep !== 1) return;
+                const sc = getShapeCenter();
+                let mx = null;
+                let my = null;
+                let mColor = shape.markerColor;
+
+                if (drawProgress > 0 && drawProgress < 1) {
+                    const pts = shape.points;
+                    const count = pts.length;
+                    const scaled = drawProgress * count;
+                    const segIdx = Math.min(count - 1, Math.floor(scaled));
+                    const localT = scaled - segIdx;
+                    const p1 = pts[segIdx];
+                    const p2 = pts[(segIdx + 1) % count];
+                    mx = sc.x + p1.x + (p2.x - p1.x) * localT;
+                    my = sc.y + p1.y + (p2.y - p1.y) * localT;
+                } else if (arrowProgress > 0.02 && arrowProgress < 0.99) {
+                    const ayStart = sc.y - 168 + 46;
+                    const ayEnd = sc.y - 168 + 12;
+                    mx = sc.x;
+                    my = ayStart + (ayEnd - ayStart) * Math.min(1, arrowProgress * 1.4);
+                    mColor = '#e07a5f';
+                } else {
+                    return;
+                }
+
+                ctx.save();
+                ctx.translate(mx, my);
+                ctx.rotate(-0.65);
+
+                ctx.fillStyle = 'rgba(0,0,0,0.18)';
+                roundRect(ctx, 4, -8, 120, 22, 8);
+                ctx.fill();
+
+                ctx.fillStyle = mColor;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(18, -7);
+                ctx.lineTo(18, 7);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#fff8ee';
+                ctx.strokeStyle = '#d4c3b0';
+                ctx.lineWidth = 2;
+                roundRect(ctx, 18, -11, 108, 22, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = mColor;
+                ctx.fillRect(36, -11, 22, 22);
+                roundRect(ctx, 106, -11, 22, 22, 5);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawCenterPin(shape) {
+                if (pinScale <= 0.01) return;
+                const sc = getShapeCenter();
+                const pv = getPivotOffset(shape);
+                ctx.save();
+                ctx.translate(sc.x + pv.x, sc.y + pv.y);
+                ctx.scale(pinScale, pinScale);
+
+                ctx.fillStyle = 'rgba(217, 83, 79, 0.22)';
+                ctx.beginPath();
+                ctx.arc(0, 0, 18 + Math.sin(time * 4) * 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#d9534f';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#4a3525';
+                ctx.font = 'bold 20px Vazirmatn, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('م', 22, -20);
+                ctx.restore();
+            }
+
+            function drawProtractorArc(shape) {
+                if (rotationDeg <= 0.5) return;
+                const sc = getShapeCenter();
+                const pv = getPivotOffset(shape);
+                const r = 178;
+                ctx.save();
+                ctx.translate(sc.x + pv.x, sc.y + pv.y);
+
+                ctx.strokeStyle = 'rgba(110, 82, 62, 0.22)';
+                ctx.lineWidth = 5;
+                ctx.setLineDash([8, 8]);
+                ctx.beginPath();
+                ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.strokeStyle = rotationDeg >= 179 ? '#2a9d8f' : '#e07a5f';
+                ctx.lineWidth = 5.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + (rotationDeg * Math.PI) / 180);
+                ctx.stroke();
+
+                const is180 = rotationDeg >= 179;
+                ctx.fillStyle = is180 ? '#2a9d8f' : '#e07a5f';
+                roundRect(ctx, is180 ? -80 : -42, -r - 36, is180 ? 160 : 84, 32, 16);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 15px Vazirmatn, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(is180 ? '۱۸۰° — فلش پایین ↓ ✓' : toPersianDigits(rotationDeg) + '°', 0, -r - 19);
+                ctx.restore();
+            }
+
+            function drawCanvasHeader(shape) {
+                const modeLabel = currentMode === 'central'
+                    ? 'تقارن مرکزی'
+                    : `تقارن حول یک نقطه (${pivotLocation === 'inside' ? 'داخل شکل' : pivotLocation === 'edge' ? 'روی ضلع' : 'بیرون شکل'})`;
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 250, 240, 0.94)';
+                ctx.strokeStyle = '#e2d4c2';
+                ctx.lineWidth = 2;
+                roundRect(ctx, CENTER_X - 295, 18, 590, 52, 26);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#4a3525';
+                ctx.font = '800 22px Vazirmatn, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${modeLabel} — ${shape.name}`, CENTER_X, 45);
+                ctx.restore();
+            }
+
+            function drawSubtitleCard(shape) {
+                let text = '';
+                let accent = '#e07a5f';
+
+                if (manualMode) {
+                    if (rotationDeg >= 179) {
+                        text = currentMode === 'point'
+                            ? '۱۸۰° کامل! تصویر قرینه حول نقطه م رسم شد ✓'
+                            : (shape.hasSymmetry ? `۱۸۰° کامل! ${shape.name} تقارن مرکزی دارد ✓` : `۱۸۰° کامل! ${shape.name} تقارن مرکزی ندارد ✗`);
+                        accent = (currentMode === 'point' || shape.hasSymmetry) ? '#2a9d8f' : '#d9534f';
+                    } else {
+                        text = `چرخش دستی: ${toPersianDigits(rotationDeg)}° — بچرخان تا فلش بالا رو به پایین (↓) شود.`;
+                        accent = '#457b9d';
+                    }
+                } else if (currentStep === 0) {
+                    text = '۱. نقطه «م» را مشخص می‌کنیم و شکل را روی کاغذ می‌بینیم.';
+                    accent = '#457b9d';
+                } else if (currentStep === 1) {
+                    text = '۲. طلق را می‌گذاریم، دور شکل را می‌کشیم و یک فلش به سمت بالا می‌زنیم.';
+                    accent = '#e07a5f';
+                } else if (currentStep === 2) {
+                    text = '۳. مداد را روی نقطه «م» نگه دار و طلق را بچرخان تا فلش ↑ به پایین (↓) شود = ۱۸۰°.';
+                    accent = '#e07a5f';
+                } else {
+                    if (currentMode === 'point') {
+                        text = '۴. تصویر قرینه حول نقطه «م» رسم شد ✓';
+                        accent = '#2a9d8f';
+                    } else if (shape.hasSymmetry) {
+                        text = `دقیقاً منطبق شد! ${shape.name} تقارن مرکزی دارد ✓`;
+                        accent = '#2a9d8f';
+                    } else {
+                        text = `منطبق نشد! ${shape.name} تقارن مرکزی ندارد ✗`;
+                        accent = '#d9534f';
+                    }
+                }
+
+                ctx.save();
+                const cw = 790;
+                const ch = 62;
+                const cx = CENTER_X - cw / 2 + 52; // کمی به راست تا با نشان آموزگار تداخل نداشته باشد
+                const cy = H - 80;
+
+                ctx.fillStyle = 'rgba(40, 20, 5, 0.25)';
+                roundRect(ctx, cx + 4, cy + 5, cw, ch, 18);
+                ctx.fill();
+
+                ctx.fillStyle = '#fffaf0';
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 3.5;
+                roundRect(ctx, cx, cy, cw, ch, 18);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#4a3525';
+                ctx.font = 'bold 21px Vazirmatn, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, cx + cw / 2, cy + ch / 2 + 1);
+                ctx.restore();
+            }
+
+            function drawSunlight() {
+                ctx.save();
+                const grad = ctx.createLinearGradient(0, 0, W * 0.7, H * 0.8);
+                grad.addColorStop(0, 'rgba(255, 244, 214, 0.2)');
+                grad.addColorStop(0.5, 'rgba(255, 238, 195, 0.07)');
+                grad.addColorStop(1, 'rgba(255, 238, 195, 0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+                ctx.restore();
+            }
+
+            function updateAndDrawSparkles(dt) {
+                sparkles.forEach(s => {
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    s.alpha -= dt * 0.7;
+                    if (s.alpha > 0) {
+                        ctx.save();
+                        ctx.globalAlpha = s.alpha;
+                        ctx.fillStyle = s.color;
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+                sparkles = sparkles.filter(s => s.alpha > 0);
+            }
+
+            // نشان آموزگار — همیشه آخرین لایه تا روی همه چیز و در ویدئوی ضبط‌شده واضح باشد
+            function drawTeacherBadge() {
+                ctx.save();
+                const bx = 22;
+                const by = H - 72;
+                const bw = 222;
+                const bh = 48;
+
+                // سایه نرم
+                ctx.fillStyle = 'rgba(40, 20, 5, 0.28)';
+                roundRect(ctx, bx + 3, by + 5, bw, bh, 24);
+                ctx.fill();
+
+                // بدنه کرم گرم با حاشیه طلایی
+                ctx.fillStyle = '#fffaf0';
+                ctx.strokeStyle = '#d4a65e';
+                ctx.lineWidth = 3;
+                roundRect(ctx, bx, by, bw, bh, 24);
+                ctx.fill();
+                ctx.stroke();
+
+                // آیکون مداد کوچک (سمت راست نشان)
+                ctx.save();
+                ctx.translate(bx + bw - 26, by + bh / 2);
+                ctx.rotate(-0.6);
+                ctx.fillStyle = '#e07a5f';
+                ctx.fillRect(-10, -4, 16, 8);
+                ctx.fillStyle = '#f2cc8f';
+                ctx.beginPath();
+                ctx.moveTo(6, -4);
+                ctx.lineTo(12, 0);
+                ctx.lineTo(6, 4);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#4a3525';
+                ctx.beginPath();
+                ctx.moveTo(10, -1.5);
+                ctx.lineTo(13, 0);
+                ctx.lineTo(10, 1.5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                // متن پررنگ نام آموزگار
+                ctx.fillStyle = '#4a3525';
+                ctx.font = '800 16px Vazirmatn, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('آموزگار: خانم جعفرپور', bx + bw / 2 - 12, by + bh / 2 + 1);
+                ctx.restore();
+            }
+
+            // =========================================================================
+            // حلقه اصلی انیمیشن
+            // =========================================================================
+            let lastTime = performance.now();
+
+            function animate(now) {
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+                time += dt;
+
+                const shape = SHAPES[currentShapeKey];
+
+                if (!manualMode) {
+                    if (currentStep === 0) {
+                        pinScale = Math.min(1, pinScale + dt * 2.5);
+                    } else if (currentStep === 1) {
+                        pinScale = 1;
+                        sheetOpacity = Math.min(1, sheetOpacity + dt * 2.2);
+                        sheetOffsetY += (0 - sheetOffsetY) * Math.min(1, dt * 7);
+                        if (sheetOpacity > 0.75) {
+                            if (drawProgress < 1) {
+                                drawProgress = Math.min(1, drawProgress + dt * 0.42);
+                            } else {
+                                arrowProgress = Math.min(1, arrowProgress + dt * 1.1);
+                            }
+                        }
+                    } else if (currentStep === 2) {
+                        pinScale = 1;
+                        sheetOpacity = 1;
+                        sheetOffsetY = 0;
+                        drawProgress = 1;
+                        arrowProgress = 1;
+                        rotationDeg = Math.min(180, rotationDeg + dt * 55);
+                        angleSlider.value = Math.round(rotationDeg);
+                        angleLabel.textContent = toPersianDigits(rotationDeg) + '°';
+                    } else if (currentStep === 3) {
+                        pinScale = 1;
+                        sheetOpacity = 1;
+                        sheetOffsetY = 0;
+                        drawProgress = 1;
+                        arrowProgress = 1;
+                        rotationDeg = 180;
+                    }
+
+                    if (isPlaying) {
+                        stepTimer += dt;
+                        if (stepTimer >= STEP_DURATIONS[currentStep]) {
+                            stepTimer = 0;
+                            if (currentStep < 3) {
+                                goToStep(currentStep + 1);
+                            } else {
+                                isPlaying = false;
+                                updateUIButtons();
+                            }
+                        }
+                    }
+                } else {
+                    pinScale = 1;
+                    sheetOpacity = 1;
+                    sheetOffsetY = 0;
+                    drawProgress = 1;
+                    arrowProgress = 1;
+                }
+
+                // رسم تمام لایه‌ها به ترتیب
+                drawCozyBackground();
+                drawFairyLights();
+                drawPlant();
+                drawTeaMug();
+                drawMarkerHolder();
+                drawStickyNote();
+                drawPaper();
+                drawBaseShape(shape);
+                drawTransparencySheet(shape);
+            drawAnimatedMarker(shape);
+            drawCenterPin(shape);
+            drawHoldingPencil(shape);
+            drawProtractorArc(shape);
+            drawSunlight();
+                updateAndDrawSparkles(dt);
+                drawCanvasHeader(shape);
+                drawSubtitleCard(shape);
+                drawTeacherBadge(); // آخرین لایه!
+
+                requestAnimationFrame(animate);
+            }
+
+            // =========================================================================
+            // اتصال رویدادهای دکمه‌ها
+            // =========================================================================
+            document.getElementById('modeCentralBtn').addEventListener('click', () => {
+                currentMode = 'central';
+                isPlaying = true;
+                goToStep(0);
+            });
+
+            document.getElementById('modePointBtn').addEventListener('click', () => {
+                currentMode = 'point';
+                isPlaying = true;
+                goToStep(0);
+            });
+
+            document.querySelectorAll('.pivot-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    pivotLocation = btn.dataset.pivot;
+                    isPlaying = true;
+                    goToStep(0);
+                });
+            });
+
+            document.querySelectorAll('.shape-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentShapeKey = btn.dataset.shape;
+                    playTone(500, 0.08, 'sine', 0.05);
+                    isPlaying = true;
+                    goToStep(0);
+                });
+            });
+
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    isPlaying = false;
+                    goToStep(Number(btn.dataset.step));
+                });
+            });
+
+            document.getElementById('playPauseBtn').addEventListener('click', () => {
+                isPlaying = !isPlaying;
+                manualMode = false;
+                if (isPlaying && currentStep === 3) goToStep(0);
+                updateUIButtons();
+            });
+
+            document.getElementById('restartBtn').addEventListener('click', () => {
+                isPlaying = true;
+                goToStep(0);
+            });
+
+            angleSlider.addEventListener('input', (e) => {
+                isPlaying = false;
+                manualMode = true;
+                rotationDeg = Number(e.target.value);
+                angleLabel.textContent = toPersianDigits(rotationDeg) + '°';
+                if (rotationDeg === 180) {
+                    const shape = SHAPES[currentShapeKey];
+                    const sc = getShapeCenter();
+                    const pv = getPivotOffset(shape);
+                    if (currentMode === 'point' || shape.hasSymmetry) {
+                        spawnSparkles(sc.x + pv.x, sc.y + pv.y);
+                        playSuccessSound();
+                    } else {
+                        playFailSound();
+                    }
+                }
+                updateUIButtons();
+            });
+
+            document.getElementById('soundBtn').addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                document.getElementById('soundOnIcon').classList.toggle('hidden', !soundEnabled);
+                document.getElementById('soundOffIcon').classList.toggle('hidden', soundEnabled);
+            });
+
+            function showToast(msg) {
+                const box = document.getElementById('toastBox');
+                box.textContent = msg;
+                box.classList.remove('opacity-0');
+                setTimeout(() => box.classList.add('opacity-0'), 3200);
+            }
+
+            // =========================================================================
+            // ضبط ویدئو با MediaRecorder
+            // =========================================================================
+            let mediaRecorder = null;
+            let recordedChunks = [];
+            let isRecording = false;
+            let recSeconds = 0;
+            let recInterval = null;
+
+            const recordBtn = document.getElementById('recordBtn');
+            const recordBtnText = document.getElementById('recordBtnText');
+            const recIndicator = document.getElementById('recIndicator');
+            const recTimer = document.getElementById('recTimer');
+
+            function formatTime(sec) {
+                return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+            }
+
+            recordBtn.addEventListener('click', () => {
+                if (!isRecording) startRecording();
+                else stopRecording();
+            });
+
+            function startRecording() {
+                try {
+                    if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+                        showToast('مرورگر شما از ضبط ویدئو پشتیبانی نمی‌کند.');
+                        return;
+                    }
+                    const stream = canvas.captureStream(30);
+                    let mimeType = 'video/webm;codecs=vp9';
+                    if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+
+                    recordedChunks = [];
+                    mediaRecorder = new MediaRecorder(stream, { mimeType });
+                    mediaRecorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+                    };
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `تقارن-${SHAPES[currentShapeKey].name}.webm`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(() => URL.revokeObjectURL(url), 5000);
+                        showToast('ویدئو با موفقیت ذخیره و دانلود شد!');
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recSeconds = 0;
+                    recTimer.textContent = '00:00';
+                    recIndicator.classList.remove('hidden');
+                    recIndicator.classList.add('flex');
+                    recordBtnText.textContent = 'توقف ضبط';
+
+                    recInterval = setInterval(() => {
+                        recSeconds++;
+                        recTimer.textContent = formatTime(recSeconds);
+                    }, 1000);
+
+                    if (currentStep === 3) {
+                        isPlaying = true;
+                        goToStep(0);
+                    }
+                } catch (err) {
+                    showToast('خطا در شروع ضبط ویدئو.');
+                }
+            }
+
+            function stopRecording() {
+                if (mediaRecorder && isRecording) {
+                    mediaRecorder.stop();
+                    isRecording = false;
+                    clearInterval(recInterval);
+                    recIndicator.classList.add('hidden');
+                    recIndicator.classList.remove('flex');
+                    recordBtnText.textContent = 'ضبط ویدئو';
+                }
+            }
+
+            // راه‌اندازی اولیه
+            updateUIButtons();
+            requestAnimationFrame(animate);
+        })();
+    </script>
+</body>
+</html>
